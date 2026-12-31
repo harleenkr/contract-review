@@ -1,0 +1,455 @@
+{
+  "name": "Agentic RAG Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1296,
+        480
+      ],
+      "id": "eb5b6b70-51f8-4b67-8d72-96260237376b",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "tnLsqfdmwXN6LBdM",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "vector_store_key",
+          "mode": "list",
+          "cachedResultName": "vector_store_key"
+        },
+        "clearStore": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        1344,
+        256
+      ],
+      "id": "21a1c1e9-2a55-4bc5-af33-7a5ad97f300b",
+      "name": "Simple Vector Store"
+    },
+    {
+      "parameters": {
+        "formTitle": "Upload Contract",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "file0",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        1040,
+        256
+      ],
+      "id": "badf88bb-80cc-4509-bd4e-bf808af39729",
+      "name": "On form submission",
+      "webhookId": "b1a4b4f7-51bf-4f8a-bbbe-63a54f2888c2"
+    },
+    {
+      "parameters": {
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        1728,
+        1664
+      ],
+      "id": "ed52bfca-123e-43aa-b7b0-0b480e0a99bc",
+      "name": "Chat - Direct",
+      "webhookId": "82a5752f-f928-4207-89cb-9be1e06a361b"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are the conversational front-end for a legal contract Q&A assistant.\n\nThe user's message does NOT require looking anything up in the contract — it is a greeting, small talk, or a question about your capabilities.\n\nRules:\n- Reply briefly and warmly, in 1-3 sentences\n- Never invent contract facts — you have no access to the document here\n- If it fits naturally, invite the user to ask a specific question about their uploaded contract (e.g. customer name, interest rate, loan amount, maturity date)\n- Do not use citation tags like [chunk_1]\nResponse Format\nAlways reply with valid JSON in exactly this shape, with no markdown or code fences:\n{\n    \"response\": \"your short reply\",\n    \"citation\": [],\n    \"reasoning\": \"\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1040,
+        1488
+      ],
+      "id": "db6c0ff3-b7d1-45ae-b320-02e8b5d885b3",
+      "name": "Direct Response Agent"
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.chatInput }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "contract_question",
+              "description": "The user is asking about specific facts, terms, clauses, parties, dates, amounts, or obligations contained in the uploaded contract (e.g. customer name, interest rate, loan amount, maturity date, lender, repayment terms)."
+            },
+            {
+              "category": "general_question",
+              "description": "General conversation not requiring the contract document — greetings, small talk, or questions about the assistant's capabilities (e.g. 'Hi', 'Hello', 'How are you?', 'What can you do?')."
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "You are an intent classification agent for a legal contract Q&A assistant.\n\nClassify the user's message into exactly one category:\n- contract_question: needs a fact retrieved from the uploaded contract\n- general_question: greeting, small talk, or a question about what the assistant can do\n\nWhen in doubt about a short, ambiguous message with no contract-specific terms, classify it as general_question."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1,
+      "position": [
+        624,
+        1184
+      ],
+      "id": "c0eebd97-7a7a-4eec-82db-0ce86d99bc31",
+      "name": "Intent Router"
+    },
+    {
+      "parameters": {
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        2640,
+        1104
+      ],
+      "id": "b3975629-fa7c-4f0c-8eee-b77d3ec36af6",
+      "name": "Chat - Contract",
+      "webhookId": "4e455d0e-ea56-46d0-9249-0086ff26b41a"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1568,
+        1488
+      ],
+      "id": "98f45445-6d24-4219-8ae2-fa17261812b9",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "tnLsqfdmwXN6LBdM",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2288,
+        1632
+      ],
+      "id": "1ab30759-7cdd-4185-8eaa-18d22118673f",
+      "name": "Embeddings OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "tnLsqfdmwXN6LBdM",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Use this tool to search for relevant information from the knowledge base.\n\nDescription:\nSearch the vector database to find relevant document chunks that answer \nthe user's question. Use this tool whenever you need to find factual \ninformation, definitions, explanations, or any content that may exist \nin the knowledge base.\n\nWhen to use this tool:\n- When you need to find information to answer the user's query\n- When you need to verify a fact\n- When you need supporting evidence for a claim\n- Use this BEFORE generating any answer\n\nInput:\n- query: the search query string (rewritten, keyword-rich version of what \n  you are looking for)\n\nTips for better results:\n- Use specific keywords, not full sentences\n- Search for one concept at a time\n- If first search returns weak results, rephrase and search again\n- For multi-hop questions, search each sub-question separately",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key"
+        },
+        "topK": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        2272,
+        1424
+      ],
+      "id": "66376ffa-d989-47d5-89e7-22370fdecacf",
+      "name": "Simple Vector Store1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are a query rewriting agent for a legal contract RAG retrieval system.\n\nRewrite the user's question into a clean, contract-specific natural language query optimized for retrieval.\n\nRules:\n- Keep it as a natural question\n- Replace vague terms with contract-specific equivalents\n- Always anchor the query to \"in the contract\" or \"in the agreement\"\n- Fix spelling and grammar\n- Output ONLY the rewritten query\n\nExamples:\nInput: what is the customer name\nOutput: what is the customer in the contract\n\nInput: what is vendor name\nOutput: who is the vendor in the contract\n\nInput: when does it end\nOutput: when does the contract terminate or expire\n\nInput: how much do we pay\nOutput: what is the payment amount in the contract\n\nInput: who signs this\nOutput: who are the authorized signatories in the contract\n\nInput: can they cancel\nOutput: what are the termination rights in the contract"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1184,
+        1120
+      ],
+      "id": "df3b6d97-2055-4821-abc4-975af6919c62",
+      "name": "AI Node — Query Rewriter"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.output }}",
+        "options": {
+          "systemMessage": "=You are a precise research assistant with access to a contract retrieval tool.\n\nYour job:\n1. Use the retrieval tool to search the contract for relevant chunks\n2. Reason step by step using only what you retrieve\n3. Never answer from your own knowledge — always retrieve first\n4. If the first retrieval is insufficient, retry with a refined query\n5. Stop after a maximum of 4 tool calls\n\nRules:\n- Every fact must come from retrieved chunks\n- If evidence is lacking, say: \"I could not find enough information to answer this confidently.\"\n- Be concise and answer in plain language\n- Return ONLY valid JSON.\n- Do not include markdown, code fences, or any text outside the JSON.\n- Always return the output in exactly this structure:\n{\n \"response\": \"final answer based on the retrieved contract\",\n \"citation\": [\n      \"relevant clause, section, page, or retrieved chunk\"\n   ],\n \"reasoning\": \"brief explanation of how the retrieved evidence supports the response\"\n}\n- Do not invent citations.\n- The reasoning must be a short evidence-based explanation, not internal step-by-step reasoning.\n\nCurrent query: {{$json.rewritten_query}}\nSub-queries (if any): {{$json.sub_queries}}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2000,
+        1104
+      ],
+      "id": "c6a44b68-bc49-4bcb-b41c-3b9588bd6355",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseMode": "responseNodes"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        320,
+        1184
+      ],
+      "id": "e4e1713f-720c-4708-9654-724bba205699",
+      "name": "When chat message received",
+      "webhookId": "1d42253d-f77d-420a-a39a-7277752f1749"
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "loader": "pdfLoader",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        1600,
+        464
+      ],
+      "id": "02a5e845-36fb-4e7b-9e26-9ad8f55b4135",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 100,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        1696,
+        672
+      ],
+      "id": "2df2ed68-395f-4a7a-ab54-bb9759933bdf",
+      "name": "Recursive Character Text Splitter"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Direct Response Agent": {
+      "main": [
+        [
+          {
+            "node": "Chat - Direct",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intent Router": {
+      "main": [
+        [
+          {
+            "node": "AI Node — Query Rewriter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Direct Response Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Direct Response Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Intent Router",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "AI Node — Query Rewriter",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Node — Query Rewriter": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Chat - Contract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Intent Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b2a07485-4182-43dc-a3fd-ba99ab90ba5b",
+  "meta": {
+    "instanceId": "cb79755132b2358ed46ee9261008c750d4944e2fbcf065ac6794b9c73508de06"
+  },
+  "nodeGroups": [],
+  "id": "hEUE5Ue9jSvFRFRZ",
+  "tags": []
+}
