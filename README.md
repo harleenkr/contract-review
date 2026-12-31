@@ -9,6 +9,7 @@ Read a PDF contract and ask questions about it in a chat beside it. Built with p
 - **Indexing on upload:** the chat opens once the contract has been indexed.
 - **Answers with evidence:** each answer shows its citations and reasoning.
 - **Clear errors:** messages for non-PDF files, unreachable services and unexpected replies.
+- **Feedback form:** a top-bar button opens a rating and comment form. It is frontend only for now: nothing is saved.
 
 ## Run it locally
 

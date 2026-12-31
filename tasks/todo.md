@@ -38,3 +38,8 @@
 - [x] Space Grotesk removed from index.html (one typeface)
 - Checked at 1440x900 and 390x780 with a stubbed network; computed type, spacing and radius values are on scale.
 - Not done: structural redesign from the skill (nav rail, document toolbar, thumbnails, expandable citations, mobile single pane).
+
+## Feedback form (frontend only)
+- [x] Top-bar button, dialog, validation, loading, success and error states, no double submit (feedback.js)
+- [x] Mock submit; open with ?mock=error to see the error state
+- Open: connect Supabase (replace submitFeedback in feedback.js)

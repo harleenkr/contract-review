@@ -14,6 +14,7 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"></path><path d="M14 3v4h4"></path><path d="M9 14l2 2 4-4"></path></svg>
     </span>
     <h1>Contract Review</h1>
+    <button type="button" class="btn-secondary header-action" id="feedback-btn" aria-haspopup="dialog">Feedback</button>
   </header>
 
   <main class="layout">
@@ -72,6 +73,72 @@
     </section>
   </main>
 
+  <dialog class="dialog" id="feedback-dialog" aria-labelledby="feedback-title">
+    <div class="dialog-header">
+      <h2 id="feedback-title">Feedback</h2>
+      <button type="button" class="btn-secondary" data-close>Close</button>
+    </div>
+
+    <form class="dialog-body" id="feedback-form" novalidate>
+      <p class="error banner" id="feedback-failure" role="alert" hidden>Your feedback was not sent. Please try again.</p>
+
+      <fieldset class="form-fields" id="feedback-fields">
+        <fieldset class="field">
+          <legend>Rating <span class="field-note">(required)</span></legend>
+          <div class="rating">
+            <label class="rating-option">
+              <input type="radio" name="rating" value="1" aria-describedby="feedback-rating-error">
+              <span>1</span>
+            </label>
+            <label class="rating-option">
+              <input type="radio" name="rating" value="2" aria-describedby="feedback-rating-error">
+              <span>2</span>
+            </label>
+            <label class="rating-option">
+              <input type="radio" name="rating" value="3" aria-describedby="feedback-rating-error">
+              <span>3</span>
+            </label>
+            <label class="rating-option">
+              <input type="radio" name="rating" value="4" aria-describedby="feedback-rating-error">
+              <span>4</span>
+            </label>
+            <label class="rating-option">
+              <input type="radio" name="rating" value="5" aria-describedby="feedback-rating-error">
+              <span>5</span>
+            </label>
+          </div>
+          <p class="field-note">1 = poor, 5 = excellent</p>
+          <p class="field-error" id="feedback-rating-error" role="alert" hidden></p>
+        </fieldset>
+
+        <div class="field">
+          <label for="feedback-comment">Feedback <span class="field-note">(required)</span></label>
+          <textarea class="input" id="feedback-comment" name="comment" rows="4" maxlength="2000" aria-required="true" aria-describedby="feedback-comment-error"></textarea>
+          <p class="field-error" id="feedback-comment-error" role="alert" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="feedback-name">Name <span class="field-note">(optional)</span></label>
+          <input class="input" id="feedback-name" name="name" type="text" autocomplete="name" maxlength="100">
+        </div>
+
+        <div class="field">
+          <label for="feedback-email">Email <span class="field-note">(optional)</span></label>
+          <input class="input" id="feedback-email" name="email" type="email" autocomplete="email" maxlength="254" aria-describedby="feedback-email-error">
+          <p class="field-error" id="feedback-email-error" role="alert" hidden></p>
+        </div>
+      </fieldset>
+
+      <button type="submit" class="btn-primary" id="feedback-submit">Submit feedback</button>
+    </form>
+
+    <div class="dialog-body" id="feedback-success" role="status" hidden>
+      <p class="success banner">Thank you. The form works, but this test version does not save your feedback yet.</p>
+      <button type="button" class="btn-primary" id="feedback-done" data-close>Done</button>
+    </div>
+  </dialog>
+
   <script src="app.js"></script>
+  <script src="feedback.js"></script>
 </body>
 </html>
