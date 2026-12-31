@@ -1,7 +1,6 @@
 // n8n test URLs: each answers one request after you click "Execute workflow" in n8n.
 // For everyday use, publish the workflows and change /webhook-test/ to /webhook/.
-const INGEST_URL = "https://harleen21.app.n8n.cloud/webhook-test/6a32ab15-13f4-4cd2-a3db-0626e983fe83";
-const CHAT_URL = "https://harleen21.app.n8n.cloud/webhook-test/090ca3f4-30f1-4736-a70f-4555fee9e65f";
+const { INGEST_URL, CHAT_URL } = window.APP_CONFIG || {}; // set in config.js
 const TIMEOUT_MS = 120000;
 
 const fileInput = document.getElementById("file-input");
@@ -28,6 +27,7 @@ let pdfUrl = null;
 let isIndexing = false;
 let isIndexed = false; // true once the backend has the current contract
 let isWaiting = false;
+let contractName = "Untitled contract"; // used to group saved chats
 
 function isPdf(file) {
   return file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
@@ -41,6 +41,11 @@ function showError(text) {
 function formatSize(bytes) {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+// File name without its extension.
+function contractNameFrom(file) {
+  return file.name.replace(/\.[^.]+$/, "").trim() || "Untitled contract";
 }
 
 // The chat opens only when the current contract has been indexed.
@@ -92,6 +97,8 @@ function loadFile(file) {
   fileName.textContent = `${file.name} · ${formatSize(file.size)}`;
   fileName.title = file.name;
   fileInfo.hidden = false;
+  contractName = contractNameFrom(file);
+  window.chatHistory?.restore(contractName);
   ingest(file);
 }
 
@@ -140,7 +147,7 @@ contractBody.addEventListener("drop", (event) => {
 
 // ---------- Chat ----------
 
-function addMessage(text, role) {
+function addMessage(text, role, container = messages) {
   const message = document.createElement("div");
   message.className = `message ${role}`;
   if (role === "assistant") {
@@ -154,8 +161,8 @@ function addMessage(text, role) {
   bubble.className = "bubble";
   bubble.textContent = text; // textContent keeps user input and webhook text from running as HTML
   message.appendChild(bubble);
-  messages.appendChild(message);
-  messages.scrollTop = messages.scrollHeight;
+  container.appendChild(message);
+  container.scrollTop = container.scrollHeight;
   return message;
 }
 
@@ -266,8 +273,11 @@ chatForm.addEventListener("submit", async (event) => {
   updateSendButton();
   chatInput.focus();
 
+  const askedAbout = contractName; // the contract may be replaced while waiting
   try {
-    showAnswer(pending, await askWebhook(text));
+    const answer = await askWebhook(text);
+    showAnswer(pending, answer);
+    window.chatHistory?.save(askedAbout, text, answer); // not awaited
   } catch (error) {
     pending.classList.add("failed");
     pending.querySelector(".bubble").textContent = error.message;

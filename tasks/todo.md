@@ -43,3 +43,10 @@
 - [x] Top-bar button, dialog, validation, loading, success and error states, no double submit (feedback.js)
 - [x] Mock submit; open with ?mock=error to see the error state
 - Open: connect Supabase (replace submitFeedback in feedback.js)
+
+## Supabase: feedback and chat history
+- [x] Tables, index and RLS from supabase/schema.sql (project efvuyrtdejbdknvlaxfj, applied via dashboard SQL editor)
+- [x] Feedback insert, silent chat saving, history dialog, thread restore on re-upload
+- [x] Verified against the real database; n8n webhooks stubbed
+- [x] ZZ test rows deleted
+- Open: not committed

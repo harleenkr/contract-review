@@ -11,15 +11,6 @@
 
   let isSubmitting = false;
 
-  // Temporary stand-in until a backend is connected: nothing is sent or saved.
-  // Open the page with ?mock=error to try the error state.
-  function submitFeedback(feedback) {
-    const shouldFail = new URLSearchParams(location.search).get("mock") === "error";
-    return new Promise((resolve, reject) => {
-      setTimeout(() => (shouldFail ? reject(new Error("Mock failure")) : resolve(feedback)), 1200);
-    });
-  }
-
   function setFieldError(name, message) {
     const error = document.getElementById(`feedback-${name}-error`);
     error.textContent = message;
@@ -33,8 +24,11 @@
   const rules = {
     rating: () => (form.elements.rating.value ? "" : "Choose a rating from 1 to 5."),
     comment: () => (comment.value.trim() ? "" : "Enter your feedback."),
+    // The same pattern as the database check.
     email: () =>
-      !email.value.trim() || email.validity.valid ? "" : "Enter a valid email address, or leave it blank.",
+      !email.value.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())
+        ? ""
+        : "Enter a valid email address, or leave it blank.",
   };
 
   function setSubmitting(value) {
@@ -88,7 +82,7 @@
 
     const feedback = {
       rating: Number(form.elements.rating.value),
-      comment: comment.value.trim(),
+      feedback: comment.value.trim(),
       name: form.elements.name.value.trim() || null,
       email: email.value.trim() || null,
     };
@@ -96,11 +90,13 @@
     failure.hidden = true;
     setSubmitting(true);
     try {
-      await submitFeedback(feedback);
+      if (!(feedback.rating >= 1 && feedback.rating <= 5)) throw new Error("Rating out of range");
+      await db.insert("feedback", feedback);
       form.hidden = true;
       success.hidden = false;
       document.getElementById("feedback-done").focus();
-    } catch {
+    } catch (error) {
+      console.warn("Feedback was not sent:", error.message);
       failure.hidden = false; // the typed values stay, so the user can retry
     }
     setSubmitting(false);

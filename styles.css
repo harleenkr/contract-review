@@ -733,6 +733,87 @@ textarea.input {
   }
 }
 
+/* ---------- Chat history dialog ---------- */
+
+.history-dialog {
+  width: min(640px, calc(100% - var(--space-8)));
+  height: min(640px, calc(100dvh - var(--space-8)));
+  overflow: hidden;
+}
+
+.history-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.history-dialog .dialog-header {
+  gap: var(--space-3);
+}
+
+.history-dialog .dialog-header h2 {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  list-style: none;
+}
+
+.history-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+}
+
+.history-item:hover {
+  background: var(--bg-sunken);
+}
+
+.history-name {
+  overflow-wrap: anywhere;
+  font: var(--type-label);
+}
+
+.history-note {
+  padding: var(--space-2) var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.skeleton {
+  height: var(--space-12);
+  border-radius: var(--radius-card);
+  background: var(--bg-sunken);
+  animation: pulse 1400ms ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
 /* ---------- Small screens ---------- */
 
 @media (max-width: 767px) {

@@ -1,0 +1,7 @@
+# Local settings and keys
+.env
+.env.*
+config.js
+
+# macOS
+.DS_Store
